@@ -6,7 +6,7 @@ enabledCheckers:
   - logging
 
 consistency:
-  corpusPath: ${ORG_JUDGEMENT_CORPUS:-}   # set in the environment; no absolute path in the repo
+  corpusPath: /Users/jpurnell/Dropbox/Computer/Development/Swift/Tools/org-judgement-corpus
   projectID: SwiftXLSX
   consistencyThreshold: 0.7
   defaultRiskTier: 2
