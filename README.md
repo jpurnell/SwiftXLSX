@@ -20,6 +20,7 @@ serializes, reads and writes. To compute results, add
 - **Layout** — merge cells, freeze panes, auto-filter, data validation, custom row heights
 - **Cell References** — A1-style with absolute/relative markers, cross-sheet references
 - **XLSX Reader** — parse existing .xlsx files back into Workbook objects, including packages written by Excel (fixed in 0.6.0; earlier releases returned an empty workbook for those)
+- **Inline strings** — text stored in the cell itself (`t="inlineStr"`, as many exporters write it) is read, including rich-text runs; phonetic annotation is excluded. See the CHANGELOG for one save-path caveat when *writing* text into such a workbook.
 - **Surgical Save** — open somebody's workbook, change a cell, and save it with everything else
   exactly as it was: charts, themes, pivot caches, external links, conditional formatting, and
   every part type Excel adds in future versions (0.37.0; see below)

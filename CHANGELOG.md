@@ -7,6 +7,36 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Text stored inline in a worksheet (`<c t="inlineStr"><is>…</is></c>`) is read.**
+
+  The reader ignored `<is>`, so every such cell came back empty with no error. Registrar and
+  database exports, report generators and most streaming writers store text this way; a
+  workbook of that shape read as a grid of numbers under a blank header row. Found on a real
+  registrar export (96 columns, about 1,760 rows) whose header names all read as empty.
+
+  Now read: plain `<t>`, rich-text runs concatenated in order, `xml:space="preserve"`
+  whitespace, XML entities and numeric character references, and Excel's `_xHHHH_` escapes
+  (decoded the same way as in shared strings). Phonetic runs (`<rPh>`) and `<phoneticPr>` are
+  not part of the text, as in the shared-strings parser. An empty `<is/>` is empty text. A
+  stray `<v>` beside an `<is>` is ignored; an `inlineStr` cell with only a `<v>` reads as
+  that value as text rather than being dropped.
+
+- **A `t="str"` cell with no formula is text.** It used to fall through to the number case, so
+  `0000862687` came back as the number 862687 and lost its leading zeros. `t="str"` marks a
+  string; formula cells' cached string results were already handled and are unchanged.
+
+### Known issue
+
+- **Writing text into a workbook that has no `xl/sharedStrings.xml` loses that cell on save.**
+  Found by the round-trip test for the fix above, and not changed here. The surgical save
+  splices `<c t="s"><v>0</v></c>` but only emits parts that were in the source archive, so the
+  table the cell points at is never written. The package stays readable and every cell the
+  caller did not touch is intact; the cell just written reads back as empty. A no-edit save
+  is unaffected and still returns every part byte for byte. Recorded as a known issue in
+  `InlineStringReadTests` so the suite flags it when it is fixed.
+
 ## [0.37.2] - 2026-09-29
 
 ### Fixed

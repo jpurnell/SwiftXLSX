@@ -23,6 +23,18 @@ final class WorksheetParser: NSObject, XMLParserDelegate {
     private var inFormula = false
     private var inCell = false
 
+    // MARK: - Inline string state
+
+    /// The text of the current cell's `<is>` element, runs concatenated in order.
+    private var currentInlineText = ""
+    /// Whether the current cell carried an `<is>` element at all, so an empty one
+    /// (`<is/>`) can be told from no inline text.
+    private var sawInlineString = false
+    private var inInlineString = false
+    private var inInlineText = false
+    /// Inside `<rPh>`, whose own `<t>` is how to say the text and not part of it.
+    private var inInlinePhonetic = false
+
     // MARK: - Shared formula state
 
     /// A shared formula's text lives only on its group's master cell, keyed by `si`.
@@ -139,6 +151,23 @@ final class WorksheetParser: NSObject, XMLParserDelegate {
             currentFormulaType = nil
             currentSharedIndex = nil
             currentDataTable = nil
+            currentInlineText = ""
+            sawInlineString = false
+            inInlineString = false
+            inInlineText = false
+            inInlinePhonetic = false
+
+        // Inline string: `<c t="inlineStr"><is>…</is></c>`
+        case "is" where inCell:
+            inInlineString = true
+            sawInlineString = true
+            currentInlineText = ""
+
+        case "rPh" where inInlineString:
+            inInlinePhonetic = true
+
+        case "t" where inInlineString:
+            inInlineText = true
 
         // Value element inside cell
         case "v" where inCell:
@@ -196,7 +225,11 @@ final class WorksheetParser: NSObject, XMLParserDelegate {
     }
 
     func parser(_ parser: XMLParser, foundCharacters string: String) {
-        if inValue {
+        // Only `<t>` text outside a phonetic run is the cell's text. `foundCharacters` may deliver
+        // one `<t>` in several pieces, so the pieces are joined here and decoded at the cell's end.
+        if inInlineText {
+            if !inInlinePhonetic { currentInlineText += string }
+        } else if inValue {
             currentValue += string
         } else if inFormula {
             currentFormula += string
@@ -216,6 +249,17 @@ final class WorksheetParser: NSObject, XMLParserDelegate {
 
         case "f" where inCell:
             inFormula = false
+
+        case "t" where inInlineString:
+            inInlineText = false
+
+        case "rPh" where inInlineString:
+            inInlinePhonetic = false
+
+        case "is" where inCell:
+            inInlineString = false
+            inInlineText = false
+            inInlinePhonetic = false
 
         case "c":
             commitCell()
@@ -389,6 +433,32 @@ final class WorksheetParser: NSObject, XMLParserDelegate {
                     // Out of range: use empty string
                     cellValue = .text("")
                 }
+            } else {
+                cellValue = nil
+            }
+
+        case "inlineStr":
+            // The text is in the cell. `<is>` wins over a stray `<v>`, which the format does
+            // not allow here; a cell with only a `<v>` is read as that text rather than
+            // dropped, since dropping it would hide data and be wrong in the same way the
+            // original defect was.
+            if sawInlineString {
+                cellValue = .text(XMLText.decoded(currentInlineText))
+            } else if !currentValue.isEmpty {
+                cellValue = .text(XMLText.decoded(currentValue))
+            } else if currentCellStyleIndex > 0 {
+                cellValue = .blank
+            } else {
+                cellValue = nil
+            }
+
+        case "str":
+            // A string, whatever it looks like. Without this a formula-less `str` cell holding
+            // `0000862687` fell through to the number case and lost its leading zeros.
+            if !currentValue.isEmpty {
+                cellValue = .text(currentValue)
+            } else if currentCellStyleIndex > 0 {
+                cellValue = .blank
             } else {
                 cellValue = nil
             }
