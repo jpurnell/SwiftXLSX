@@ -7,6 +7,13 @@
 
 ## [Unreleased]
 
+## [0.37.4] - 2026-12-19
+
+### Changed
+
+- The SwiftZIP requirement accepts 1.x as well as 0.6.0 and later: `"0.6.0"..<"2.0.0"`. SwiftZIP 1.0 and 1.1
+  change no existing signature.
+
 ## [0.37.3] - 2026-12-16
 
 ### Fixed
