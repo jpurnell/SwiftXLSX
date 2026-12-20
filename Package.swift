@@ -12,7 +12,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.4.3"),
-        .package(url: "https://github.com/jpurnell/SwiftZIP.git", "0.6.0"..<"2.0.0"),
+        .package(url: "https://github.com/jpurnell/SwiftZIP.git", "1.1.1"..<"2.0.0"),
         // The shared vocabulary, and deliberately not `exact:`. Three packages depend
         // on this one and SwiftPM must unify them on a single version — two
         // SwiftExcelCore versions would mean two `CellValue` types and nothing would

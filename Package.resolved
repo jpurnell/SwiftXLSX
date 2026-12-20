@@ -1,5 +1,5 @@
 {
-  "originHash" : "2c1acee5a7aacee655e31d81936b256cdb0f75d970d849d04c1b80188a496b1c",
+  "originHash" : "dadbb9c1084a40690cf9d80a72db3b4c527d6f3709257ea6e9b390aa09900a8c",
   "pins" : [
     {
       "identity" : "swift-docc-plugin",
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/SwiftZIP.git",
       "state" : {
-        "revision" : "409d8ae801941a1684fd259ede104ea1cc5c5de8",
-        "version" : "1.1.0"
+        "revision" : "339365c8bde04dee96ec2da910b0633a34ef207f",
+        "version" : "1.1.1"
       }
     }
   ],
